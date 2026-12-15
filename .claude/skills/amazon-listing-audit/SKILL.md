@@ -41,7 +41,7 @@ This skill teaches Claude how to use our MCP listing tools to audit Amazon catal
 2. **Warning** — affects discoverability or conversion but won't suppress. Long titles, weak bullets, low Alexa for Shopping scores, formatting issues.
 3. **Info** — minor / stylistic. Useful for polish but not urgent.
 
-Always lead the response with the critical count and which ASINs are at suppression risk. Don't bury the urgent findings inside a long flat list.
+Always lead the response with the critical count and which ASINs are at suppression risk — count issues whose severity is `critical`, not the word "Critical" anywhere else (the Alexa for Shopping tier below can be named Critical and is a warning). Don't bury the urgent findings inside a long flat list.
 
 ## The check categories
 
@@ -49,13 +49,19 @@ Always lead the response with the critical count and which ASINs are at suppress
 
 ### Alexa for Shopping / conversion quality
 
-Amazon's Alexa for Shopping (formerly Rufus) is the AI shopping assistant that recommends products from listing content. The audit check is still named `rufus-bullets` — the identifier kept its old name so existing prompts and stored audit results keep working. Bullets that don't answer Alexa for Shopping's three core questions don't get recommended:
+Amazon's Alexa for Shopping (formerly Rufus) is the AI shopping assistant that recommends products from listing content. The audit check is still named `rufus-bullets` — the identifier kept its old name so existing prompts and stored audit results keep working. Bullets that don't answer Alexa for Shopping's three core questions are less likely to be recommended:
 
 1. *"Is this right for me?"* — fit, sizing, compatibility, audience signals
 2. *"What's different?"* — differentiation, unique features
 3. *"How do I use it?"* — use cases, instructions, occasions
 
 Relevant checks: `rufus-bullets`, `bullet-formatting`, `bullet-prohibited-content`, `long-titles`.
+
+Scoring (per bullet, always 1–5): start at 1; +1 each for a phrase answering question 1, 2 and 3 (matched per language); +1 for a concrete specific (a measurement, dimensions like `70×50`, a temperature, a percentage, a duration). Then one length penalty — −2 under 50 characters, −1 for 50–99 or over 500 — and −1 each for vague marketing, a comma-separated feature dump (anywhere in the bullet, four or more words in a row each followed by a comma — the run can start on the last word of a longer phrase), or excessive caps (more than 30% of the words are all-uppercase words longer than 3 characters; uppercase lead-ins count). No penalty takes a bullet below 1. A missing specific is reported as an info note with no deduction.
+
+The listing's tier comes from the average of its scored bullets: below 2 = Critical, below 3 = Weak, below 4 = Fair, else Good. The tier uses the exact average, and the displayed average is rounded, so "3.0" can still be Weak. The tier rates conversion quality, not audit severity: a Critical or Weak tier is reported as a `warning` (Fair and Good as `info`) and is never a suppression risk. Per-bullet vague-marketing and feature-dump findings are warnings even on a Good listing; other per-bullet notes (length, caps, no specifics) are info.
+
+Bullets are read in their own language (the bullet's language tag, else the listing's main language, else the marketplace's): English, German, French, Italian and Spanish are scored. Bullets in any other language are left out of the average, and the summary names those languages. A listing whose bullets are all in other languages gets the tier "Not scored" (info) — give it no quality band and don't tell the user those bullets are weak. A listing with no bullets gets no tier at all.
 
 When the user asks for Alexa for Shopping scoring, use `include_listing_data=true` so you can show the actual bullet text alongside each score and propose a rewrite. A score without the source text is useless to the user.
 

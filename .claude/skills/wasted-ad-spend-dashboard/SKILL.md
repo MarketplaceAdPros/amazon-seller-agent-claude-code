@@ -87,7 +87,7 @@ To populate:
 After presenting the artifact, offer 1–2 follow-ups based on what the data shows. Don't list every option — pick what's actually useful given the result:
 
 - **If own-brand terms appear in the waste list:** offer to run the listing audit on those ASINs (this is usually the bigger lever than negative keywords, since the spend implies real shopper intent that's failing to convert at the PDP).
-- **If competitor/wrong-product terms dominate:** offer to generate a bulk-upload negative keywords list (term + recommended match type — use the `matches` array to pick negative-exact vs negative-phrase vs negative-broad).
+- **If competitor/wrong-product terms dominate:** offer to generate a bulk-upload negatives list. Sponsored Products negative keywords are **negative exact or negative phrase only** (there is no negative broad in SP; a bulk upload rejects those rows), so use the `matches` array to pick between those two. Search terms that are ASINs (`B0…`) are not keywords: negate them as negative product targets (`sp_negative_targets` at ad-group level, `sp_campaign_negative_targets` at campaign level, an ASIN expression) instead of putting them in the keyword list.
 - **If waste is low and diffuse:** offer the inverse view — high-CTR converting terms that aren't yet exact-match targeted (the harvesting query).
 - **If the user has multiple brands/profiles:** offer to run the same check on another brand.
 

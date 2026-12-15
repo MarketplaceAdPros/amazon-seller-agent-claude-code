@@ -22,10 +22,10 @@ Experiments are part of the full-features Marketplace Ad Pros plans; AI Connect 
 ## The lifecycle
 
 1. **proposed** — AI-generated idea. User reviews, then `start_experiment` (commits to running it) or `dismiss_experiment` with a reason.
-2. **started** — Running. User applies the plan in Amazon. The daily tracker measures impact and updates `current_action` with the next concrete step.
+2. **started** — Running. User applies the experiment's changes in Amazon. The daily tracker measures impact and updates `current_action` with the next concrete step.
 3. **complete** — Done. `complete_experiment` generates a written conclusion into the `results` field.
 
-> Marketplace Ad Pros **never changes anything in Amazon automatically**. The user (or you, via Amazon Ads write tools when authorized) applies plan changes. The tracker only observes.
+> Marketplace Ad Pros **never changes anything in Amazon automatically**. The user (or you, via Amazon Ads write tools when authorized) applies the experiment's changes. The tracker only observes.
 
 ## When the user asks "what should I work on?" / "what's next?"
 
@@ -42,7 +42,7 @@ Call `get_experiments(show_experiment_details=true)`. For each `started` experim
 
 ## When the user says "start it"
 
-Call `start_experiment(experiment_id=...)`. Confirm first that the user is ready to apply the plan in Amazon. Optional `planned_end_date` overrides the default 14-day window — accept either a full ISO datetime or a plain date like `2026-06-15` (interpreted as end of that day UTC).
+Call `start_experiment(experiment_id=...)`. Confirm first that the user is ready to apply the experiment's changes in Amazon. Starting an experiment changes nothing in Amazon and has no cost. Optional `planned_end_date` overrides the default 14-day window — accept either a full ISO datetime or a plain date like `2026-06-15` (interpreted as end of that day UTC).
 
 ## When the user says "dismiss it" / "skip it"
 
@@ -56,7 +56,7 @@ Call `complete_experiment(experiment_id=...)`. The platform runs its AI results 
 
 | Tool | Read/Write | Purpose |
 |---|---|---|
-| `get_experiments` | Read | List/fetch experiments. Set `show_experiment_details=true` for plan, log, measurements; `show_proposals=true` to include proposed. |
+| `get_experiments` | Read | List/fetch experiments. Set `show_experiment_details=true` for the proposed changes, log, measurements; `show_proposals=true` to include proposed. |
 | `start_experiment` | Write | proposed/planned → started. Captures baseline metric snapshot. |
 | `add_experiment_log` | Write | Append a USER-sourced entry. Tracker reads the log on its next run. |
 | `dismiss_experiment` | Write | proposed/planned → dismissed. Captures a reason. |
